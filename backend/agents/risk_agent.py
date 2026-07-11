@@ -3,7 +3,7 @@ from backend.services.llm_services import llm
 
 def risk_agent(state):
 
-    docs = state["retrieved_docs"]
+    docs = state["retrieved_docs"][:3]
 
     context = "\n\n".join([
         doc["text"]

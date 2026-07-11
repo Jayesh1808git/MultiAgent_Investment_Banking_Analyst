@@ -1,0 +1,48 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+
+  html { color-scheme: dark; }
+
+  body {
+    @apply bg-bg-base text-text-primary font-sans antialiased;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,212,255,0.06) 0%, transparent 100%);
+  }
+
+  ::selection {
+    @apply bg-accent-cyan/20 text-text-primary;
+  }
+
+  ::-webkit-scrollbar { @apply w-1.5 h-1.5; }
+  ::-webkit-scrollbar-track { @apply bg-bg-base; }
+  ::-webkit-scrollbar-thumb { @apply bg-bg-border rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-text-muted; }
+}
+
+@layer components {
+  .terminal-text {
+    @apply font-mono text-accent-cyan text-xs tracking-wider;
+  }
+
+  .data-label {
+    @apply font-mono text-text-muted text-xs uppercase tracking-widest;
+  }
+
+  .glow-border {
+    @apply border border-accent-cyan/20 shadow-glow-cyan;
+  }
+
+  .card-base {
+    @apply bg-bg-card border border-bg-border rounded-xl;
+  }
+
+  .section-header {
+    @apply font-display text-xs font-semibold tracking-widest uppercase text-text-muted;
+  }
+}

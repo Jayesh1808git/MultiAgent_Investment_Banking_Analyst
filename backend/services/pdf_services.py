@@ -1,10 +1,10 @@
 import fitz
-import pdfplumber
 
 from typing import List, Dict
 
 
 class PDFService:
+
 
     @staticmethod
     def convert_table_to_universal_format(
@@ -93,8 +93,6 @@ class PDFService:
 
         document = fitz.open(pdf_path)
 
-        plumber_pdf = pdfplumber.open(pdf_path)
-
         for page_number in range(len(document)):
 
             page = document[page_number]
@@ -103,13 +101,12 @@ class PDFService:
 
             tables_data = []
 
-            plumber_page = plumber_pdf.pages[page_number]
+            tables = page.find_tables()
 
-            extracted_tables = plumber_page.extract_tables()
-
-            for table_index, table in enumerate(extracted_tables):
+            for table_index, table in enumerate(tables):
 
                 try:
+                    table_data = table.extract()
 
                     table_title = (
                         f"Page_{page_number+1}_Table_{table_index}"
@@ -117,7 +114,7 @@ class PDFService:
 
                     formatted_table_chunks = (
                         PDFService.convert_table_to_universal_format(
-                            table=table,
+                            table=table_data,
                             table_title=table_title,
                             page_number=page_number + 1
                         )
@@ -143,6 +140,4 @@ class PDFService:
 
         document.close()
 
-        plumber_pdf.close()
-
-        return extracted_content
+        return extracted_content

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, UploadFile, File, HTTPException
 import shutil
 import os
+import traceback
 
 from backend.config import UPLOAD_DIR
 from backend.services.pdf_services import PDFService
@@ -18,11 +19,10 @@ embedding_service = EmbeddingService()
 vector_service = VectorService()
 
 
-@router.post("/")
+@router.post("")
 async def upload_pdf(file: UploadFile = File(...)):
 
     try:
-
         if not file.filename.endswith(".pdf"):
             raise HTTPException(
                 status_code=400,
@@ -58,14 +58,12 @@ async def upload_pdf(file: UploadFile = File(...)):
             "message": "PDF processed successfully",
             "total_chunks": len(chunks)
         }
-        
-
+    except HTTPException:
+        raise
     except Exception as error:
-
-        print("UPLOAD ERROR:")
-        print(repr(error))
-
+        print(f"UPLOAD ERROR: {repr(error)}")
+        traceback.print_exc()
         raise HTTPException(
             status_code=500,
-            detail=str(error)
+            detail=f"PDF processing failed: {str(error)}"
         )

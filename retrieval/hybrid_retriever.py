@@ -9,23 +9,29 @@ class HybridRetriever:
 
     def __init__(self):
 
-        self.metadata = vector_service.metadata
-
-        self.documents = [
-            chunk["text"]
-            for chunk in self.metadata
-        ]
-
-        tokenized_docs = [
-            doc.lower().split()
-            for doc in self.documents
-        ]
-
-        self.bm25 = BM25Okapi(
-            tokenized_docs
-        )
-
+        self.vector_service = vector_service
+        self.bm25 = None
         self.reranker = Reranker()
+        self._built_metadata_len = -1
+        self._check_and_rebuild_bm25()
+
+    def _check_and_rebuild_bm25(self):
+        current_len = len(self.vector_service.metadata)
+        if self.bm25 is None or current_len != self._built_metadata_len:
+            self.metadata = self.vector_service.metadata
+            self.documents = [
+                chunk["text"]
+                for chunk in self.metadata
+            ]
+            tokenized_docs = [
+                doc.lower().split()
+                for doc in self.documents
+            ]
+            if tokenized_docs:
+                self.bm25 = BM25Okapi(tokenized_docs)
+            else:
+                self.bm25 = None
+            self._built_metadata_len = current_len
 
     def search(
         self,
@@ -33,6 +39,14 @@ class HybridRetriever:
         query_embedding,
         top_k=5
     ):
+        self._check_and_rebuild_bm25()
+        if not self.bm25:
+            vector_results = self.vector_service.search(
+                query_embedding=query_embedding,
+                top_k=top_k
+            )
+            return vector_results[:top_k]
+
 
         # VECTOR SEARCH
         vector_results = vector_service.search(
